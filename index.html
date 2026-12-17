@@ -1341,8 +1341,97 @@
         window.addEventListener('resize', () => {
             updateUI();
         });
+
+        // ★ iOSホーム画面追加向けにCanvasからPNGアイコンを動的生成してapple-touch-iconへ反映
+        function generateAppleTouchIcon() {
+            try {
+                const size = 180;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                // 背景グラデーション
+                const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+                bgGrad.addColorStop(0, '#1e1e1e');
+                bgGrad.addColorStop(1, '#050505');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, size, size);
+
+                // 外枠パネル
+                ctx.fillStyle = '#111111';
+                ctx.strokeStyle = '#333333';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(14, 14, 152, 152, 30);
+                ctx.fill();
+                ctx.stroke();
+
+                // 上部ラベルと赤LED
+                ctx.fillStyle = '#888888';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('SCALE', 30, 34);
+
+                ctx.fillStyle = '#ff3b3b';
+                ctx.beginPath();
+                ctx.arc(144, 30, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 白鍵（スケール発光鍵盤と通常白鍵）
+                const whiteKeys = [
+                    { x: 30, active: true },
+                    { x: 55, active: false },
+                    { x: 80, active: true },
+                    { x: 105, active: false },
+                    { x: 130, active: true }
+                ];
+
+                whiteKeys.forEach((k) => {
+                    ctx.save();
+                    if (k.active) {
+                        const gGrad = ctx.createLinearGradient(0, 45, 0, 135);
+                        gGrad.addColorStop(0, '#39ff14');
+                        gGrad.addColorStop(1, '#00b300');
+                        ctx.fillStyle = gGrad;
+                        ctx.shadowColor = '#39ff14';
+                        ctx.shadowBlur = 10;
+                    } else {
+                        ctx.fillStyle = '#e0e0e0';
+                    }
+                    ctx.beginPath();
+                    ctx.roundRect(k.x, 45, 22, 90, 4);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // 黒鍵
+                const blackKeyX = [46, 71, 121];
+                blackKeyX.forEach((bx) => {
+                    ctx.fillStyle = '#181818';
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, 45, 15, 54, 3);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+
+                const pngUrl = canvas.toDataURL('image/png');
+                let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+                if (!appleIcon) {
+                    appleIcon = document.createElement('link');
+                    appleIcon.rel = 'apple-touch-icon';
+                    document.head.appendChild(appleIcon);
+                }
+                appleIcon.href = pngUrl;
+            } catch (e) {
+                console.warn('Icon generation skipped:', e);
+            }
+        }
         
         // 初期化時にUI言語とオプションを更新
+        generateAppleTouchIcon();
         updateUILanguage();
         updateSubOptions();
     </script>
