@@ -87,6 +87,53 @@
             }
         }
 
+        /* ★ iPhone等のスマホ横画面（高さが低い画面）対応 */
+        @media (max-height: 550px) and (orientation: landscape) {
+            body {
+                overflow-y: auto; /* 縦スクロールを許可 */
+                align-items: flex-start;
+                display: block; /* flexの中央揃えによる上部見切れを防止 */
+            }
+
+            .mpc-container {
+                width: 100%;
+                max-width: 100%;
+                height: auto; /* 高さ固定を解除して中身に合わせて伸ばす */
+                min-height: 100dvh;
+                max-height: none;
+                border-radius: 0;
+                border: none;
+                padding: 12px 16px 24px;
+                box-shadow: none;
+            }
+
+            .header {
+                margin-bottom: 8px;
+            }
+
+            .view-panel {
+                flex-grow: 0;
+                overflow: visible;
+                min-height: auto;
+            }
+
+            .keyboard-container {
+                height: 180px; /* 横画面でもしっかり弾ける高さを確保 */
+                min-height: 180px;
+                flex-grow: 0;
+            }
+
+            #sequencer-container {
+                height: 240px;
+                min-height: 240px;
+            }
+
+            .controls-area {
+                max-height: none; /* 内側スクロールの二重化を防止 */
+                overflow-y: visible;
+            }
+        }
+
         .header {
             display: flex;
             justify-content: space-between;
@@ -702,7 +749,6 @@
         const aiModalTitle = document.getElementById('ai-modal-title');
         
         // Sequencer view mode controls
-        // ★ここで確実に定義しています
         const btnSeqScale = document.getElementById('seq-mode-scale');
         const btnSeqChrom = document.getElementById('seq-mode-chromatic');
         let sequencerViewMode = 'scale'; 
